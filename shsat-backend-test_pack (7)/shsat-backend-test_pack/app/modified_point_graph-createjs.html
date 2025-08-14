@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreateJS Number Line - Click to Draw Arrows</title>
+    <script src="https://code.createjs.com/1.0.0/createjs.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f3f4f6; /* Tailwind gray-100 */
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        #controlsContainer {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 columns for arrow styles */
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px; /* Max width for controls */
+        }
+        .control-button {
+            padding: 12px 18px; /* Increased padding for better touch targets */
+            font-size: 18px; /* Slightly larger font for icons */
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease, box-shadow 0.2s ease;
+            border: 1px solid #d1d5db; /* Tailwind gray-300 */
+            background-color: #fff;
+            color: #374151; /* Tailwind gray-700 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .control-button:hover {
+            background-color: #e5e7eb; /* Tailwind gray-200 */
+            border-color: #9ca3af; /* Tailwind gray-400 */
+        }
+        .control-button:active {
+            transform: scale(0.97);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+        }
+        .control-button.remove {
+            background-color: #ef4444; /* Tailwind red-500 */
+            color: white;
+            border-color: #ef4444;
+            grid-column: span 2; /* Make remove button span two columns */
+        }
+        .control-button.remove:hover {
+            background-color: #dc2626; /* Tailwind red-600 */
+        }
+        .control-button.active {
+            background-color: #3b82f6; /* Tailwind blue-500 */
+            color: white;
+            border-color: #2563eb; /* Tailwind blue-600 */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        #demoCanvas {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: crosshair; /* Indicate clickable area for drawing */
+        }
+        .title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f2937; /* Tailwind gray-800 */
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .instructions {
+            font-size: 14px;
+            color: #4b5563; /* Tailwind gray-600 */
+            margin-bottom: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">Interactive Number Line Arrows</h1>
+    <p class="instructions">1. Select an arrow style. 2. Click on the number line to draw.</p>
+    <canvas id="demoCanvas" width="800" height="300"></canvas>
+    <div id="controlsContainer">
+        <button id="btnLeftFilled" class="control-button" data-type="left_filled">←●</button>
+        <button id="btnLeftOpen" class="control-button" data-type="left_open">←○</button>
+        <button id="btnRightOpen" class="control-button" data-type="right_open">○→</button>
+        <button id="btnRightFilled" class="control-button" data-type="right_filled">●→</button>
+        <button id="btnRemove" class="control-button remove">Remove Arrow</button>
+    </div>
+
+    <script>
+        // --- Global Variables and Constants ---
+        let stage;
+        let currentArrowShape = null; // To store the currently displayed arrow shape
+        let selectedArrowType = null; // To store the type of arrow selected by a button
+        let activeButton = null; // To store the currently active style button
+
+        const CANVAS_WIDTH = 800;
+        const CANVAS_HEIGHT = 300;
+        const NUMBER_LINE_Y = CANVAS_HEIGHT / 2; // Y position of the number line
+        const ARROW_Y_POSITION = NUMBER_LINE_Y - 60; // Y position for arrows (above number line)
+        const CLICK_Y_TOLERANCE = 30; // How close (in pixels) to the number line Y the click must be
+
+        const MIN_VAL = -5;
+        const MAX_VAL = 5;
+        const TICK_LENGTH = 10; // Length of tick marks
+        const LABEL_OFFSET_Y = 20; // Offset for labels below tick marks
+
+        // Calculate properties for the number line drawing
+        const PADDING = 50; // Padding on the sides of the number line
+        const NUMBER_LINE_LENGTH_PX = CANVAS_WIDTH - 2 * PADDING;
+        const UNIT_SIZE = NUMBER_LINE_LENGTH_PX / (MAX_VAL - MIN_VAL); // Pixels per unit
+        const ZERO_X_OFFSET = PADDING - MIN_VAL * UNIT_SIZE; // Pixel X-coordinate of 0
+
+        // Arrow properties
+        const CIRCLE_RADIUS = 7; // Slightly larger circle
+        const ARROW_HEAD_SIZE = 14; // Slightly larger arrowhead
+        const LINE_THICKNESS = 3.5; // Slightly thicker line
+        const ARROW_COLOR = "#007bff"; // A nice blue color for arrows
+
+        // --- Initialization Function ---
+        function init() {
+            const canvas = document.getElementById("demoCanvas");
+            stage = new createjs.Stage(canvas);
+            stage.enableMouseOver(10);
+            createjs.Touch.enable(stage);
+
+            drawNumberLine();
+            setupButtonListeners();
+            setupCanvasClickListener(); // New: Listener for clicks on the canvas
+            
+            stage.update();
+        }
+
+        // --- Drawing Functions ---
+        function drawNumberLine() {
+            const numberLineContainer = new createjs.Container(); // Use a container for the line and labels
+
+            const numberLineShape = new createjs.Shape();
+            const g = numberLineShape.graphics;
+            g.setStrokeStyle(2, "round").beginStroke("black");
+            g.moveTo(PADDING, NUMBER_LINE_Y);
+            g.lineTo(CANVAS_WIDTH - PADDING, NUMBER_LINE_Y);
+
+            for (let i = MIN_VAL; i <= MAX_VAL; i++) {
+                const xPos = ZERO_X_OFFSET + i * UNIT_SIZE;
+                g.moveTo(xPos, NUMBER_LINE_Y - TICK_LENGTH / 2);
+                g.lineTo(xPos, NUMBER_LINE_Y + TICK_LENGTH / 2);
+
+                const label = new createjs.Text(String(i), "14px Inter, Arial, sans-serif", "#374151");
+                label.x = xPos;
+                label.y = NUMBER_LINE_Y + LABEL_OFFSET_Y;
+                label.textAlign = "center";
+                numberLineContainer.addChild(label);
+            }
+            g.endStroke();
+            numberLineContainer.addChild(numberLineShape);
+            stage.addChild(numberLineContainer);
+        }
+
+        /**
+         * Draws an arrow based on the provided configuration.
+         * @param {object} config - Arrow configuration.
+         * @param {number} config.xValue - The number line value where the circle/origin of the arrow is.
+         * @param {string} config.type - Arrow type: 'left_filled', 'left_open', 'right_open', 'right_filled'.
+         * @param {number} config.lengthUnits - Length of the arrow shaft in number line units.
+         */
+        function drawArrow(config) {
+            const { xValue, type, lengthUnits } = config;
+            const color = ARROW_COLOR;
+            const strokeWidth = LINE_THICKNESS;
+
+            // Don't draw if length is zero or negative
+            if (lengthUnits <= 0) {
+                console.warn("Attempted to draw arrow with zero or negative length.");
+                removeCurrentArrowGraphic(); // Clear any existing arrow if the new one is invalid
+                return;
+            }
+
+            removeCurrentArrowGraphic(); // Remove only the graphic part of the arrow
+
+            const arrowContainer = new createjs.Container();
+            const g = new createjs.Graphics();
+            g.setStrokeStyle(strokeWidth, "round").beginStroke(color);
+
+            const startPixelX = ZERO_X_OFFSET + xValue * UNIT_SIZE;
+            const arrowLengthPx = lengthUnits * UNIT_SIZE;
+
+            let lineStartX, lineEndX, headX;
+            const isLeftPointing = type.includes('left');
+            const isCircleFilled = type.includes('filled');
+
+            if (isLeftPointing) {
+                lineStartX = startPixelX;
+                lineEndX = startPixelX - arrowLengthPx;
+                headX = lineEndX;
+            } else {
+                lineStartX = startPixelX;
+                lineEndX = startPixelX + arrowLengthPx;
+                headX = lineEndX;
+            }
+
+            // 1. Draw the arrow line (shaft)
+            g.moveTo(lineStartX, ARROW_Y_POSITION);
+            g.lineTo(lineEndX, ARROW_Y_POSITION);
+
+            // 2. Draw the arrowhead
+            g.beginFill(color);
+            if (isLeftPointing) {
+                g.moveTo(headX + ARROW_HEAD_SIZE, ARROW_Y_POSITION - ARROW_HEAD_SIZE / 2);
+                g.lineTo(headX, ARROW_Y_POSITION);
+                g.lineTo(headX + ARROW_HEAD_SIZE, ARROW_Y_POSITION + ARROW_HEAD_SIZE / 2);
+            } else {
+                g.moveTo(headX - ARROW_HEAD_SIZE, ARROW_Y_POSITION - ARROW_HEAD_SIZE / 2);
+                g.lineTo(headX, ARROW_Y_POSITION);
+                g.lineTo(headX - ARROW_HEAD_SIZE, ARROW_Y_POSITION + ARROW_HEAD_SIZE / 2);
+            }
+            g.closePath();
+            g.endFill();
+            
+            // 3. Draw the circle at the start point
+            if (isCircleFilled) {
+                g.beginFill(color);
+            } else {
+                g.beginFill("white");
+                g.beginStroke(color); // Ensure border for open circle
+            }
+            g.drawCircle(startPixelX, ARROW_Y_POSITION, CIRCLE_RADIUS);
+            if (isCircleFilled) {
+                g.endFill();
+            } else {
+                g.endFill().endStroke();
+            }
+
+            const arrowShape = new createjs.Shape(g);
+            arrowContainer.addChild(arrowShape);
+            
+            stage.addChild(arrowContainer);
+            currentArrowShape = arrowContainer;
+            stage.update();
+        }
+
+        /**
+         * Removes only the arrow graphic from the stage.
+         * Keeps selectedArrowType and activeButton state.
+         */
+        function removeCurrentArrowGraphic() {
+            if (currentArrowShape) {
+                stage.removeChild(currentArrowShape);
+                currentArrowShape = null;
+                stage.update();
+            }
+        }
+
+        /**
+         * Fully removes the arrow and resets selection state.
+         */
+        function resetArrowAndSelection() {
+            removeCurrentArrowGraphic();
+            if (activeButton) {
+                activeButton.classList.remove('active');
+                activeButton = null;
+            }
+            selectedArrowType = null;
+        }
+
+        // --- Event Handler Functions ---
+        /**
+         * Sets up event listeners for the control buttons.
+         */
+        function setupButtonListeners() {
+            const styleButtons = document.querySelectorAll('#controlsContainer .control-button[data-type]');
+            styleButtons.forEach(buttonEl => {
+                buttonEl.addEventListener('click', () => {
+                    if (activeButton) {
+                        activeButton.classList.remove('active');
+                    }
+                    buttonEl.classList.add('active');
+                    activeButton = buttonEl;
+                    selectedArrowType = buttonEl.dataset.type;
+                    // Do not draw arrow here, wait for canvas click
+                });
+            });
+
+            document.getElementById('btnRemove').addEventListener('click', () => {
+                resetArrowAndSelection();
+            });
+        }
+
+        /**
+         * Sets up event listener for clicks on the canvas to draw arrows.
+         */
+        function setupCanvasClickListener() {
+            stage.on("stagemousedown", (event) => {
+                if (!selectedArrowType) {
+                    // If no arrow type is selected, maybe provide some feedback or just ignore.
+                    // For now, we ignore. User must select a style first.
+                    // console.log("No arrow type selected. Click a style button first.");
+                    return;
+                }
+
+                // Check if the click is reasonably close to the number line's Y position
+                if (Math.abs(event.stageY - NUMBER_LINE_Y) > CLICK_Y_TOLERANCE && Math.abs(event.stageY - ARROW_Y_POSITION) > CLICK_Y_TOLERANCE*2) {
+                    // console.log("Clicked too far from the number line or arrow path.");
+                    return; // Click is not near the number line or where arrows are drawn
+                }
+
+                // Convert click X-coordinate to the nearest number line value
+                let clickedValue = (event.stageX - ZERO_X_OFFSET) / UNIT_SIZE;
+                
+                // Snap to the nearest integer or half-integer if desired, for now, nearest integer
+                clickedValue = Math.round(clickedValue);
+
+                // Clamp value to be within MIN_VAL and MAX_VAL
+                clickedValue = Math.max(MIN_VAL, Math.min(MAX_VAL, clickedValue));
+
+                let lengthUnits;
+                const isLeft = selectedArrowType.includes('left');
+
+                if (isLeft) {
+                    // Arrow points from clickedValue to MIN_VAL
+                    lengthUnits = clickedValue - MIN_VAL;
+                    if (clickedValue === MIN_VAL) lengthUnits = 0; // Avoid drawing if starting at the very end
+                } else {
+                    // Arrow points from clickedValue to MAX_VAL
+                    lengthUnits = MAX_VAL - clickedValue;
+                    if (clickedValue === MAX_VAL) lengthUnits = 0; // Avoid drawing if starting at the very end
+                }
+
+                if (lengthUnits > 0) {
+                    drawArrow({
+                        xValue: clickedValue,
+                        type: selectedArrowType,
+                        lengthUnits: lengthUnits
+                    });
+                } else {
+                    removeCurrentArrowGraphic(); // If new arrow has no length, remove old one.
+                }
+            });
+        }
+
+        // --- Start the application ---
+        window.onload = init;
+    </script>
+</body>
+</html>

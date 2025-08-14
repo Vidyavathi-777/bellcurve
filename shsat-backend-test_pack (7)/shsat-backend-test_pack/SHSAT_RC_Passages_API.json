@@ -1,0 +1,379 @@
+{
+  "info": {
+    "name": "SHSAT RC Passages API",
+    "description": "Complete API collection for SHSAT Reading Comprehension passages and question management.\n\n## Workflow:\n1. Create passage with just text (images optional)\n2. Add questions using bulk creation\n3. Optionally add/update/remove images later\n4. Edit individual questions as needed\n\n## Image Management:\n- Images are completely optional\n- Can be added after passage creation\n- Can be updated or removed anytime\n- Dedicated endpoints for image operations",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "name": "Passages",
+      "item": [
+        {
+          "name": "Create Passage (Minimal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passage\": \"The Renaissance was a period of European cultural, artistic, political and economic renewal beginning in the 14th century. This movement originated in Italy and spread throughout Europe, marking a transition from the Middle Ages to the modern era. The Renaissance brought about significant changes in art, literature, science, and philosophy, with a renewed focus on humanism and classical learning.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/passages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages"]
+            }
+          }
+        },
+        {
+          "name": "Create Passage (Full)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passage\": \"The Industrial Revolution began in Britain in the late 18th century and spread to other parts of Europe and North America in the 19th century. It marked a major turning point in history, transforming societies from agricultural and handicraft economies to mechanized manufacturing. The revolution brought about significant technological innovations, including the steam engine, textile machinery, and improved transportation systems like railways and canals.\",\n  \"topic_id\": 1,\n  \"sub_topic_id\": 5,\n  \"image_url\": \"https://example.com/industrial-revolution.jpg\",\n  \"start_page\": 120,\n  \"end_page\": 125\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/passages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages"]
+            }
+          }
+        },
+        {
+          "name": "Get All Passages",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/passages?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Specific Passage",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Passage",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passage\": \"The Renaissance was a period of European cultural, artistic, political and economic renewal beginning in the 14th century. This movement originated in Italy and spread throughout Europe, marking a transition from the Middle Ages to the modern era. [UPDATED] The Renaissance emphasized individual achievement and the potential for human progress.\",\n  \"image_url\": \"https://example.com/updated-renaissance-image.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Passage",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Image Management",
+      "item": [
+        {
+          "name": "Add Image to Passage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image_url\": \"https://example.com/renaissance-painting.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}/image",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}", "image"]
+            }
+          }
+        },
+        {
+          "name": "Update Passage Image",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image_url\": \"https://example.com/new-renaissance-image.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}/image",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}", "image"]
+            }
+          }
+        },
+        {
+          "name": "Remove Image from Passage",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}/image",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}", "image"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Passage Questions",
+      "item": [
+        {
+          "name": "Create Bulk Questions (Minimal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_types\": {\n    \"MC\": 2,\n    \"BLANK\": 1,\n    \"DND\": 1\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}/questions/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}", "questions", "bulk"]
+            }
+          }
+        },
+        {
+          "name": "Create Bulk Questions (All Types)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_types\": {\n    \"MC\": 2,\n    \"BLANK\": 1,\n    \"DND\": 1,\n    \"MC_DRAG_DROP\": 1,\n    \"BLANK_BOX\": 1,\n    \"MA\": 1\n  },\n  \"topic_id\": 1,\n  \"sub_topic_id\": 5,\n  \"created_by\": \"teacher@example.com\",\n  \"last_edited_by\": \"teacher@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}/questions/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}", "questions", "bulk"]
+            }
+          }
+        },
+        {
+          "name": "Get Passage Questions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}/questions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}", "questions"]
+            }
+          }
+        },
+        {
+          "name": "Get Passage with Questions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/passages/{{passage_id}}/with-questions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "passages", "{{passage_id}}", "with-questions"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "DND Question Types",
+      "item": [
+        {
+          "name": "Create MC Drag Drop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Drag the Renaissance achievements to their corresponding fields:\",\n  \"explanation\": \"The Renaissance brought innovations across multiple disciplines.\",\n  \"buckets\": [\n    {\n      \"label\": \"Art & Literature\",\n      \"bucket_order\": 0\n    },\n    {\n      \"label\": \"Science & Technology\",\n      \"bucket_order\": 1\n    }\n  ],\n  \"choices\": [\n    {\n      \"label\": \"Perspective in painting\",\n      \"choice_order\": 0\n    },\n    {\n      \"label\": \"Printing press\",\n      \"choice_order\": 1\n    },\n    {\n      \"label\": \"Humanist literature\",\n      \"choice_order\": 2\n    },\n    {\n      \"label\": \"Astronomical observations\",\n      \"choice_order\": 3\n    }\n  ],\n  \"assignments\": [\n    {\n      \"choice_id\": 0,\n      \"bucket_id\": 0\n    },\n    {\n      \"choice_id\": 2,\n      \"bucket_id\": 0\n    },\n    {\n      \"choice_id\": 1,\n      \"bucket_id\": 1\n    },\n    {\n      \"choice_id\": 3,\n      \"bucket_id\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/dnd/mc_drag_drop",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dnd", "mc_drag_drop"]
+            }
+          }
+        },
+        {
+          "name": "Create Blank Box",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Fill in the blanks: The Renaissance began in _____ during the _____ century and emphasized _____.\",\n  \"explanation\": \"Students drag words to fill the appropriate blanks in the sentence.\",\n  \"buckets\": [\n    {\n      \"label\": \"Country\",\n      \"bucket_order\": 0\n    },\n    {\n      \"label\": \"Century\",\n      \"bucket_order\": 1\n    },\n    {\n      \"label\": \"Philosophy\",\n      \"bucket_order\": 2\n    }\n  ],\n  \"choices\": [\n    {\n      \"label\": \"Italy\",\n      \"choice_order\": 0\n    },\n    {\n      \"label\": \"14th\",\n      \"choice_order\": 1\n    },\n    {\n      \"label\": \"humanism\",\n      \"choice_order\": 2\n    },\n    {\n      \"label\": \"France\",\n      \"choice_order\": 3\n    },\n    {\n      \"label\": \"16th\",\n      \"choice_order\": 4\n    },\n    {\n      \"label\": \"feudalism\",\n      \"choice_order\": 5\n    }\n  ],\n  \"assignments\": [\n    {\n      \"choice_id\": 0,\n      \"bucket_id\": 0\n    },\n    {\n      \"choice_id\": 1,\n      \"bucket_id\": 1\n    },\n    {\n      \"choice_id\": 2,\n      \"bucket_id\": 2\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/dnd/blank_box",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dnd", "blank_box"]
+            }
+          }
+        },
+        {
+          "name": "Create DND Single",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Categorize the following Renaissance artists:\",\n  \"explanation\": \"Artists worked in different mediums during the Renaissance period.\",\n  \"buckets\": [\n    {\n      \"label\": \"Painters\",\n      \"bucket_order\": 0\n    },\n    {\n      \"label\": \"Sculptors\",\n      \"bucket_order\": 1\n    }\n  ],\n  \"choices\": [\n    {\n      \"label\": \"Leonardo da Vinci\",\n      \"choice_order\": 0\n    },\n    {\n      \"label\": \"Michelangelo\",\n      \"choice_order\": 1\n    },\n    {\n      \"label\": \"Donatello\",\n      \"choice_order\": 2\n    },\n    {\n      \"label\": \"Botticelli\",\n      \"choice_order\": 3\n    }\n  ],\n  \"assignments\": [\n    {\n      \"choice_id\": 0,\n      \"bucket_id\": 0\n    },\n    {\n      \"choice_id\": 3,\n      \"bucket_id\": 0\n    },\n    {\n      \"choice_id\": 1,\n      \"bucket_id\": 1\n    },\n    {\n      \"choice_id\": 2,\n      \"bucket_id\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/dnd/dnd_single",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dnd", "dnd_single"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Standard Questions",
+      "item": [
+        {
+          "name": "Create MC Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What was the primary characteristic of Renaissance art?\",\n  \"choices\": [\n    {\n      \"letter\": \"A\",\n      \"value\": {\n        \"text\": \"Religious themes only\",\n        \"is_correct\": false\n      }\n    },\n    {\n      \"letter\": \"B\",\n      \"value\": {\n        \"text\": \"Humanism and realism\",\n        \"is_correct\": true\n      }\n    },\n    {\n      \"letter\": \"C\",\n      \"value\": {\n        \"text\": \"Abstract designs\",\n        \"is_correct\": false\n      }\n    },\n    {\n      \"letter\": \"D\",\n      \"value\": {\n        \"text\": \"Simple geometric patterns\",\n        \"is_correct\": false\n      }\n    }\n  ],\n  \"explanation\": \"Renaissance art emphasized humanism and realistic representation.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/questions/mc",
+              "host": ["{{base_url}}"],
+              "path": ["api", "questions", "mc"]
+            }
+          }
+        },
+        {
+          "name": "Create Blank Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"The Renaissance began in _____ and spread throughout Europe during the _____ centuries.\",\n  \"correct_answer\": \"Italy, 14th-16th\",\n  \"explanation\": \"The Renaissance originated in Italy in the 14th century.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/questions/blank",
+              "host": ["{{base_url}}"],
+              "path": ["api", "questions", "blank"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "passage_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "question_id",
+      "value": "1",
+      "type": "string"
+    }
+  ]
+} 

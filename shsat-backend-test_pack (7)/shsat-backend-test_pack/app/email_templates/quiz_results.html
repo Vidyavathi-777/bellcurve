@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Your SHSAT Quiz Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .score-summary {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .score {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 10px 0;
+        }
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+        .correct {
+            border-left: 4px solid #22c55e;
+        }
+        .incorrect {
+            border-left: 4px solid #ef4444;
+        }
+        .explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fff;
+            border-radius: 4px;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Your SHSAT Quiz Results</h1>
+        <p>Hi {{name}},</p>
+        <p>Thank you for completing the SHSAT practice quiz. Here are your results:</p>
+    </div>
+
+    <div class="score-summary">
+        <h2>Your Score</h2>
+        <div class="score">{{score}}/{{total_questions}}</div>
+        <p>{{percentage}}% Correct</p>
+    </div>
+
+    <h2>Detailed Results</h2>
+    {% for answer in answers %}
+    <div class="question {% if answer.is_correct %}correct{% else %}incorrect{% endif %}">
+        <h3>Question {{loop.index}}</h3>
+        <p>{{answer.question}}</p>
+        
+        <p><strong>Your answer:</strong> {{answer.selected_answer}}</p>
+        {% if not answer.is_correct %}
+        <p><strong>Correct answer:</strong> {{answer.correct_answer}}</p>
+        {% endif %}
+        
+        {% if answer.explanation %}
+        <div class="explanation">
+            <strong>Explanation:</strong>
+            <p>{{answer.explanation}}</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="footer">
+        <p>Keep practicing to improve your SHSAT score!</p>
+        <p>© 2024 SHSAT Prep. All rights reserved.</p>
+    </div>
+</body>
+</html> 
